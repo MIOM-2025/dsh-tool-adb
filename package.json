@@ -1,11 +1,12 @@
 {
   "name": "dsh-tool-adb",
-  "version": "0.1.0",
-  "description": "DSHA adb toolkit — ships its own adb binary and exposes device/pair/connect/install/uninstall/shell/transfer tools",
+  "version": "0.2.0",
+  "description": "DSHA adb toolkit — ships its own adb binary, exposes adb tools, and adds an ADB settings panel with live logs",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./lib/client.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -26,6 +27,12 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
     }
   },
   "peerDependencies": {

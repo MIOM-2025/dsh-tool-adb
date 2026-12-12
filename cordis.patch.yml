@@ -1,1 +1,5 @@
-[]
+# dsh-tool-adb bundle patch: 把插件行插进 host Loader。
+# 没有这条 insert，插件即使登记在 bundles 里也不会被实例化。
+- insert:
+    - id: dsh-tool-adb
+      name: 'dsh-tool-adb'

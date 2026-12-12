@@ -100,6 +100,34 @@ adb_transfer(direction="push", local="./app.apk", remote="/sdcard/Download/app.a
 adb_transfer(direction="pull", local="./shot.png", remote="/sdcard/Pictures/shot.png")
 ```
 
+## 设置界面里的 ADB 管理面板
+
+插件在 **设置 → ADB 管理** 里加一个分区，页面由宿主直接提供，不用前端构建：
+
+| 区域 | 内容 |
+| --- | --- |
+| 状态 | 插件启用/停用、当前 adb 路径、版本 |
+| 设备 | 在线设备列表与连接状态 |
+| 无线连接 | 连接 / 断开 / 配对（填 host:port 与六位配对码） |
+| adb 日志 | 每次 adb 调用的时间、动作、退出码、耗时与输出尾部，5 秒自动刷新 |
+
+对应宿主路由（与 Web GUI 同源）：
+
+```
+GET  /dsha-adb/panel         管理面板
+GET  /dsha-adb/api/status    设备与版本快照
+GET  /dsha-adb/api/log       调用日志
+POST /dsha-adb/api/toggle    启停插件工具
+POST /dsha-adb/api/action    执行动作（server-restart / connect / disconnect / pair）
+```
+
+面板也可以脱离设置页直接访问：<http://127.0.0.1:3080/dsha-adb/panel>。
+
+开关语义：在面板里停用后，7 个 `adb_*` 工具会直接拒绝执行并指回面板，而不是静默失败。
+状态与日志落在 `~/.dsh/dsh-tool-adb/`（`state.json` 与 `adb.log`，日志超过 256 KB 自动截半）。
+
+设置分区本身只渲染一个 iframe，全部逻辑在宿主侧 —— 一段浏览器里的 UI 不应该有能力把工具搞挂。
+
 ## 设计说明
 
 - **自带优先**：`bin/adb` → `PATH` 的顺序解析，插件在哪儿 adb 就在哪儿；
