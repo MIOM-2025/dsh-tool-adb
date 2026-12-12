@@ -1,0 +1,112 @@
+# dsh-tool-adb
+
+把 **adb（Android Debug Bridge）** 集成进 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)：
+装一个插件，就同时得到一份**自带的 adb 可执行文件**和一组**原生的 adb 工具**。
+不用再单独装 platform-tools，不用在命令行里倒腾设备序列号。
+
+> 插件自带 `bin/adb`（arm64 Linux，随包携带）。调用时优先用自带的这份，
+> 没有才回落到 PATH 里的 adb，所以"带着插件走，adb 就跟着走"。
+
+## 工具一览
+
+| 工具 | 作用 |
+| --- | --- |
+| `adb_devices` | 列出设备与连接状态，同时报告用的是哪份 adb、什么版本 |
+| `adb_connect` | 无线调试：`pair` 配对 / `connect` 连接 / `disconnect` 断开 |
+| `adb_install` | 安装单个 APK 或整个目录的 APK，支持覆盖、降级、装时授权 |
+| `adb_uninstall` | 批量卸载应用包，可选择保留数据 |
+| `adb_shell` | 在手机上执行 shell 命令，返回 stdout/stderr/退出码 |
+| `adb_transfer` | 双向传文件：`push` 上传、`pull` 下载 |
+| `adb_find_apks` | 扫描目录找 APK，列出大小与修改时间（只读，不安装） |
+
+## 安装
+
+### 1. 作为 DSHA 插件加载
+
+把仓库放到插件目录（例如 `/root/dsha-tool-adb`），装好依赖解析，然后在
+`~/.dsh/builtin-plugins.json` 的 `plugins` 数组里加一条：
+
+```json
+{
+  "name": "dsh-tool-adb",
+  "guestDirectory": "/root/dsha-tool-adb",
+  "entrypoint": "lib/index.js",
+  "internal": false
+}
+```
+
+重启 Harness 后，会话里就能看到 `adb_*` 系列工具。
+
+插件的 `node_modules` 需要能解析到 `@deepseek-ai/dsh-tools`：
+本机做法是软链到 Harness 自身的依赖树，换环境时按 Harness 的安装位置调整：
+
+```bash
+ln -sfn /usr/local/lib/node_modules/@deepseek-ai/dsh/node_modules ./node_modules
+```
+
+### 2. 补齐 / 更换自带的 adb
+
+仓库里带的是 **Linux arm64** 的 adb（Android 手机上的 Ubuntu 容器、以及 arm64 服务器都是这个）。
+换到别的平台，跑一次脚本按当前平台重新取：
+
+```bash
+./scripts/install-adb.sh          # 缺失时才装
+./scripts/install-adb.sh --force  # 强制刷新
+```
+
+也可以完全不依赖自带二进制，用环境变量指定：
+
+```bash
+export DSH_ADB_PATH=/usr/bin/adb
+```
+
+## 用法
+
+### 连手机（无线调试）
+
+1. 手机上打开 设置 → 开发者选项 → 无线调试；
+2. 点「使用配对码配对设备」，拿到**配对码**和**配对端口**（与调试端口不是同一个）；
+3. 先配对，再连接：
+
+```
+adb_connect(action="pair",     target="192.168.2.168:39485", code="212806")
+adb_connect(action="connect",  target="192.168.2.168:37257")
+adb_devices()
+```
+
+配对信息由 adb 记住，之后只需 `connect`。手机重启或关过无线调试后端口会变，重连一次即可。
+
+### 装应用
+
+```
+adb_find_apks(directory="/sdcard/Download")        # 先看看有什么
+adb_install(path="/sdcard/Download/foo.apk")       # 装单个
+adb_install(path="/sdcard/APKs", recursive=true)   # 装一整个目录
+adb_install(path="app.apk", downgrade=true, grantPermissions=true)
+```
+
+### 查东西 / 改东西
+
+```
+adb_shell(command="pm list packages -3")
+adb_shell(command="dumpsys battery | head -5")
+adb_shell(command="am force-stop com.example.app")
+```
+
+### 传文件
+
+```
+adb_transfer(direction="push", local="./app.apk", remote="/sdcard/Download/app.apk")
+adb_transfer(direction="pull", local="./shot.png", remote="/sdcard/Pictures/shot.png")
+```
+
+## 设计说明
+
+- **自带优先**：`bin/adb` → `PATH` 的顺序解析，插件在哪儿 adb 就在哪儿；
+- **多设备保护**：只有一台在线设备时自动选中，多台时必须显式给 `serial`，不猜；
+- **无隐式副作用**：`adb_find_apks` 只读；安装/卸载/传输是明确动作，失败逐条回报而不中断批次；
+- **零运行时依赖**：只用 Node 内置模块，唯一的外部依赖是 Harness 自己的 `@deepseek-ai/dsh-tools`。
+
+## 许可
+
+MIT
