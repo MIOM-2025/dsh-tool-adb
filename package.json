@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-adb",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DSHA adb toolkit — ships its own adb binary, exposes adb tools, and adds an ADB settings panel with live logs",
   "type": "module",
   "main": "lib/index.js",
