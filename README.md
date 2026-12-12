@@ -13,6 +13,7 @@
 | --- | --- |
 | `adb_devices` | 列出设备与连接状态，同时报告用的是哪份 adb、什么版本 |
 | `adb_connect` | 无线调试：`pair` 配对 / `connect` 连接 / `disconnect` 断开 |
+| `adb_pair_auto` | **只给配对码**：自动找出配对端口、完成配对，并接上调试端口 |
 | `adb_install` | 安装单个 APK 或整个目录的 APK，支持覆盖、降级、装时授权 |
 | `adb_uninstall` | 批量卸载应用包，可选择保留数据 |
 | `adb_shell` | 在手机上执行 shell 命令，返回 stdout/stderr/退出码 |
@@ -108,7 +109,8 @@ adb_transfer(direction="pull", local="./shot.png", remote="/sdcard/Pictures/shot
 | --- | --- |
 | 状态 | 插件启用/停用、当前 adb 路径、版本 |
 | 设备 | 在线设备列表与连接状态 |
-| 无线连接 | 连接 / 断开 / 配对（填 host:port 与六位配对码） |
+| 自动配对 | 只填六位配对码，自动查找配对端口并接上调试端口 |
+| 手动连接 | 已知 host:port 时直接连接 / 断开 / 按端口配对 |
 | adb 日志 | 每次 adb 调用的时间、动作、退出码、耗时与输出尾部，5 秒自动刷新 |
 
 对应宿主路由（与 Web GUI 同源）：
