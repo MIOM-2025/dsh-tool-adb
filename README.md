@@ -4,8 +4,19 @@
 装一个插件，就同时得到一份**自带的 adb 可执行文件**和一组**原生的 adb 工具**。
 不用再单独装 platform-tools，不用在命令行里倒腾设备序列号。
 
-> 插件自带 `bin/adb`（arm64 Linux，随包携带）。调用时优先用自带的这份，
-> 没有才回落到 PATH 里的 adb，所以"带着插件走，adb 就跟着走"。
+> 插件自带 `bin/adb`（arm64 Linux）以及它依赖的共享库和 Python 包，
+> 都躺在 `vendor/` 里。调用时优先用自带的这份，没有才回落到 PATH 里的 adb，
+> 所以"带着插件走，adb 就跟着走"—— 换到没装 android 相关包的机器上也能用。
+
+### 自带依赖（vendor/）
+
+| 目录 | 内容 | 解决什么 |
+| --- | --- | --- |
+| `vendor/lib/` | `libbase.so.0`、`libcutils.so.0`、`liblog.so.0`、`libziparchive.so.0`、`libcrypto.so.0`、`libssl.so.0`、`libprotobuf.so.32`、`libusb-1.0.so.0` | 自带的 adb 是动态链接的，缺这些库会直接起不来（`error while loading shared libraries`） |
+| `vendor/python/` | `zeroconf`、`ifaddr` | mDNS 发现配对端口用；没有它就只能退回端口探测 |
+
+调用 adb 时把 `vendor/lib` 前置进 `LD_LIBRARY_PATH`，跑发现脚本时把 `vendor/python`
+前置进 `PYTHONPATH` —— 都不改系统目录，也不要求环境里预先装好。
 
 ## 工具一览
 
