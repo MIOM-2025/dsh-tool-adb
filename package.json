@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-adb",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "description": "DSHA adb toolkit — ships its own adb binary, exposes adb tools, and adds an ADB settings panel with live logs",
   "type": "module",
   "main": "lib/index.js",
@@ -37,7 +37,7 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "0.2.0-rc.2"
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.2 <0.3.0-0"
   },
   "license": "MIT"
 }
